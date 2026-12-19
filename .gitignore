@@ -1,0 +1,8 @@
+# Video full HD (>100 MB, vượt giới hạn file của GitHub) – chỉ lưu bản nhẹ *-nhe.mp4
+du-an/*/video/*.mp4
+!du-an/*/video/*-nhe.mp4
+__pycache__/
+*.pyc
+node_modules/
+.env
+*.pid
