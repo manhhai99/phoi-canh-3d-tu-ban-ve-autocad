@@ -51,7 +51,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div class="row" id="light"></div>
 <h2>Lớp hiển thị</h2>
 <div class="row" id="layers"></div>
-<p class="note">Phối cảnh minh họa, vị trí công trình do máy tự xếp theo chỉ tiêu từng ô đất (mật độ, tầng cao), chưa phải phương án kiến trúc. Quế Võ MR2: trạm 110 kV, trạm xử lý nước cấp và nước thải, an ninh, bãi xe, nghĩa trang, hồ CX7, nút giao khác mức Tây Bắc. Nam Sơn – Hạp Lĩnh: trạm xử lý nước KT2, trạm biến áp KT1, hồ cảnh quan, kênh Ngòi Con Tên, cao tốc Nội Bài – Hạ Long vượt QL38 tại Phố Và. Ảnh nền phía Đông lấy từ hồ sơ Quế Võ, phía Tây từ hồ sơ Nam Sơn – Hạp Lĩnh. Ảnh nền vùng xung quanh (phía Nam, phía Đông, sân bay Gia Bình): Sentinel-2 ngày 28/11/2026, độ phân giải 10 m, đã cân màu theo ảnh hồ sơ. Contains modified Copernicus Sentinel data 2026.</p>
+<p class="note">Phối cảnh minh họa, vị trí công trình do máy tự xếp theo chỉ tiêu từng ô đất (mật độ, tầng cao), chưa phải phương án kiến trúc. Nhà xưởng đã xây dựng theo hiện trạng trên ảnh (đường viền © OpenStreetMap, Google Open Buildings qua Overture Maps và đo vẽ bổ sung), màu mái theo ảnh, chiều cao ước lượng; lô còn trống giữ nhà xưởng theo quy hoạch. Quế Võ MR2: trạm 110 kV, trạm xử lý nước cấp và nước thải, an ninh, bãi xe, nghĩa trang, hồ CX7, nút giao khác mức Tây Bắc. Nam Sơn – Hạp Lĩnh: trạm xử lý nước KT2, trạm biến áp KT1, núi Rùa (đồi rừng, chiều cao 30 m là giả định), hồ cảnh quan quanh núi, kênh Ngòi Con Tên, cao tốc Nội Bài – Hạ Long vượt QL38 tại Phố Và. Ảnh nền phía Đông lấy từ hồ sơ Quế Võ, phía Tây từ hồ sơ Nam Sơn – Hạp Lĩnh. Ảnh nền vùng xung quanh (phía Nam, phía Đông, sân bay Gia Bình): Sentinel-2 ngày 28/11/2026, độ phân giải 10 m, đã cân màu theo ảnh hồ sơ. Contains modified Copernicus Sentinel data 2026.</p>
 </aside>
 <button id="show">Hiện bảng</button>
 <div class="compass" title="Hướng Bắc"><i id="needle"></i>B</div>
@@ -176,6 +176,7 @@ Object.values(groups).forEach(g=>scene.add(g));
 
 async function getJSON(url){const r=await fetch(url);const reader=r.body.getReader();let got=0,chunks=[];for(;;){const {done,value}=await reader.read();if(done)break;chunks.push(value);got+=value.length;load.textContent=`Đang tải mô hình… ${(got/1024).toFixed(0)} KB`}return JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()))}
 
+const RCM={};
 function build(D){
  const TL=new THREE.TextureLoader(),aniso=renderer.capabilities.getMaxAnisotropy();
  const tiles=D.tiles&&D.tiles.length?D.tiles:[{f:'sat.jpg',c:D.sat}];
@@ -198,7 +199,8 @@ function build(D){
  for(const w of D.wires||[]){const pts=[];const a=P(w[0],w[1],w[2]),b=P(w[3],w[4],w[5]);for(let k=0;k<=12;k++){const t=k/12,p=a.clone().lerp(b,t);p.y-=Math.sin(Math.PI*t)*a.distanceTo(b)*0.025;pts.push(p)}groups.g1.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),wM))}
  addFences(D.fences||[]);addGraves(D.graves||[]);addDecks(D.decks||[],D.dcars||[]);addRamps(D.ramps||[],D.rpiers||[]);
  for(const b of D.bld){const ge=new THREE.ExtrudeGeometry(mkShape(b.r),{depth:b.h,bevelEnabled:false});ge.rotateX(-Math.PI/2);ge.translate(0,0.5,0);
-  const rf=b.t==='ind'?[M.roof,M.roofB,M.roofW][Math.abs(Math.round(b.r[0][0]*7+b.r[0][1]*3))%3]:M.roofD;const m=new THREE.Mesh(ge,[rf,M[b.t]]);m.castShadow=m.receiveShadow=true;G(b.g).add(m)}
+  const rf=b.rc?(RCM[b.rc]||(RCM[b.rc]=new THREE.MeshStandardMaterial({color:b.rc,roughness:.55,metalness:.1}))):b.t==='ind'?[M.roof,M.roofB,M.roofW][Math.abs(Math.round(b.r[0][0]*7+b.r[0][1]*3))%3]:M.roofD;const m=new THREE.Mesh(ge,[rf,M[b.t]]);m.castShadow=m.receiveShadow=true;G(b.g).add(m)}
+ for(const h of D.hills||[])addHill(h,G(h.g));
  for(const b of D.boxes||[])G(b.g).add(makeBox(b));
  addLights(D.lights||[]);
  addVehicles(D.cars||[],D.trucks||[],D.buses||[]);
@@ -429,7 +431,32 @@ function addVehicles(C,Tr,Bu){
  if(nb){bus.castShadow=true;groups.trees.add(bus)}
  for(const k of [body,cab,trl,tc]){k.castShadow=true;k.receiveShadow=true;groups.trees.add(k)}
 }
-function addTrees(T,S,grp){
+const hillTrees=[];
+function addHill(Hl,grp){
+ // đồi: chiều cao theo khoảng cách tới chân đồi, làm mượt trên lưới 4 m
+ const r=Hl.r,n=r.length/2,C=4;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+ for(let i=0;i<n;i++){x0=Math.min(x0,r[i*2]);x1=Math.max(x1,r[i*2]);y0=Math.min(y0,r[i*2+1]);y1=Math.max(y1,r[i*2+1])}
+ x0-=C*2;y0-=C*2;const nx=Math.ceil((x1-x0)/C)+3,ny=Math.ceil((y1-y0)/C)+3;
+ const sd=(x,y)=>{let d=1e9,ins=false;for(let i=0,j=n-1;i<n;j=i++){const ax=r[j*2],ay=r[j*2+1],bx=r[i*2],by=r[i*2+1],ex=bx-ax,ey=by-ay;
+  const t=Math.max(0,Math.min(1,((x-ax)*ex+(y-ay)*ey)/(ex*ex+ey*ey||1)));d=Math.min(d,Math.hypot(x-ax-ex*t,y-ay-ey*t));
+  if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)ins=!ins}return ins?d:-d};
+ let F=new Float32Array(nx*ny);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)F[j*nx+i]=sd(x0+i*C,y0+j*C);
+ const raw=F.slice();
+ for(let k=0;k<10;k++){const Q=F.slice();for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const q=j*nx+i;Q[q]=(F[q]*4+F[q-1]+F[q+1]+F[q-nx]+F[q+nx])/8}F=Q}
+ let mx=0;for(const v of F)mx=Math.max(mx,v);
+ const Z=new Float32Array(nx*ny);
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const q=j*nx+i,t=Math.max(0,Math.min(1,F[q]/mx)),x=x0+i*C,y=y0+j*C;
+  Z[q]=raw[q]<=0?0.2:0.6+Hl.h*Math.pow(Math.sin(t*Math.PI/2),1.15)*(1+.05*Math.sin(x*.045+1)*Math.cos(y*.05))}
+ const pos=[],uv=[],ix=[];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=x0+i*C,y=y0+j*C;pos.push(x,Z[j*nx+i],-y);uv.push(x,y)}
+ for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,c=a+nx,d=c+1;if(Math.max(raw[a],raw[b],raw[c],raw[d])>0)ix.push(a,b,d,a,d,c)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:tex.belt,color:'#b9b08e',roughness:1}));m.castShadow=m.receiveShadow=true;grp.add(m);
+ const T=[],S=[],H=[];let sr=7;const rnd=()=>(sr=(sr*16807)%2147483647)/2147483647;
+ for(let y=y0;y<y1;y+=4.8)for(let x=x0;x<x1;x+=4.8){const px=x+(rnd()-.5)*4,py=y+(rnd()-.5)*4,s=.8+rnd()*.55;if(sd(px,py)<3)continue;
+  const u=(px-x0)/C,v=(py-y0)/C,i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,q=j*nx+i;
+  T.push(px,py);S.push(s);H.push((Z[q]*(1-fu)+Z[q+1]*fu)*(1-fv)+(Z[q+nx]*(1-fu)+Z[q+nx+1]*fu)*fv-.8)}
+ const tg=new THREE.Group();addTrees(T,S,tg,H);grp.add(tg);hillTrees.push(tg)}
+function addTrees(T,S,grp,H){
  const n=T.length/2;
  const crownG=new THREE.IcosahedronGeometry(1,1);crownG.scale(1,1.15,1);
  const trunkG=new THREE.CylinderGeometry(.18,.25,1,5);trunkG.translate(0,.5,0);
@@ -437,9 +464,9 @@ function addTrees(T,S,grp){
  const trunk=new THREE.InstancedMesh(trunkG,new THREE.MeshStandardMaterial({color:'#5a4433',roughness:1}),n);
  const o=new THREE.Object3D(),col=new THREE.Color();
  const greens=['#3f6b2c','#4d7d33','#5b8a3a','#36612a','#6a9443'];
- for(let i=0;i<n;i++){const x=T[i*2],y=T[i*2+1],s=S[i];
-  o.position.set(x,0.6,-y);o.rotation.set(0,Math.random()*6.28,0);o.scale.set(1,2.6*s,1);o.updateMatrix();trunk.setMatrixAt(i,o.matrix);
-  o.position.set(x,0.6+2.6*s+2.2*s,-y);o.scale.setScalar(2.9*s);o.updateMatrix();crown.setMatrixAt(i,o.matrix);
+ for(let i=0;i<n;i++){const x=T[i*2],y=T[i*2+1],s=S[i],b=H?H[i]:0.6;
+  o.position.set(x,b,-y);o.rotation.set(0,Math.random()*6.28,0);o.scale.set(1,2.6*s,1);o.updateMatrix();trunk.setMatrixAt(i,o.matrix);
+  o.position.set(x,b+2.6*s+2.2*s,-y);o.scale.setScalar(2.9*s);o.updateMatrix();crown.setMatrixAt(i,o.matrix);
   crown.setColorAt(i,col.set(greens[i%5]).offsetHSL(0,0,(Math.random()-.5)*.06));}
  crown.castShadow=true;crown.receiveShadow=true;trunk.castShadow=true;
  grp.add(crown,trunk);return n;
@@ -472,6 +499,7 @@ const VIEWS={
  'Nhà xưởng NSHL':[-5300,-200,240,-5000,200,10],
  'Nhà xưởng QV MR2':[-300,-450,220,120,-120,10],
  'Khu dịch vụ QV MR2':[330,180,170,-150,520,30],
+ 'Núi Rùa':[-4230,560,130,-4475,880,12],
  'Hồ cảnh quan NSHL':[-4300,700,200,-4540,930,0],
  'Hồ CX7 QV MR2 GĐ2':[330,-880,190,280,-520,0],
  'Hạ tầng KT NSHL':[-4600,550,220,-4818,791,0],
@@ -537,7 +565,7 @@ const LAY=[['Ảnh vệ tinh','sat'],['Quế Võ MR2 GĐ1','g1'],['Quế Võ MR2
 $('layers').innerHTML=LAY.map(([n,k])=>`<button type="button" aria-pressed="true" data-k="${k}">${n}</button>`).join('');
 $('views').addEventListener('click',e=>{if(e.target.tagName==='BUTTON')go(e.target.textContent)});
 $('light').addEventListener('click',e=>{if(e.target.tagName==='BUTTON')setLight(e.target.textContent)});
-$('layers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);groups[b.dataset.k].visible=on;render()});
+$('layers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);groups[b.dataset.k].visible=on;if(b.dataset.k==='trees')hillTrees.forEach(t=>t.visible=on);render()});
 $('hide').onclick=()=>{$('panel').style.display='none';$('show').style.display='block'};
 $('show').onclick=()=>{$('panel').style.display='';$('show').style.display='none'};
 

@@ -51,7 +51,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div class="row" id="light"></div>
 <h2>Lớp hiển thị</h2>
 <div class="row" id="layers"></div>
-<p class="note">Phối cảnh minh họa, vị trí công trình do máy tự xếp theo chỉ tiêu ô đất (mật độ, tầng cao theo ký hiệu lô: 1–5 tầng cho đất công nghiệp, tối đa 9 tầng cho đất dịch vụ – công cộng), chưa phải phương án kiến trúc. Mỗi ô nhà máy có dải cây xanh, hàng rào, cổng, văn phòng, bãi xe, căng tin, trạm điện, bể nước; xưởng 1 tầng mái dốc và xưởng nhiều tầng mái bằng có pin mặt trời. Hạ tầng: trạm xử lý nước cấp và nước thải (KT2), trạm biến áp (KT1), trạm xử lý nước thải khu mở rộng (KT), khu an ninh (AN), bãi đỗ xe P, hồ cảnh quan, kênh Ngòi Con Tên, đất quốc phòng (chỉ thể hiện cây xanh). Cao tốc Nội Bài – Hạ Long vượt QL38 tại Phố Và; nút giao Tây Bắc lấy từ mô hình KCN Quế Võ mở rộng 2.</p>
+<p class="note">Phối cảnh minh họa, vị trí công trình do máy tự xếp theo chỉ tiêu ô đất (mật độ, tầng cao theo ký hiệu lô: 1–5 tầng cho đất công nghiệp, tối đa 9 tầng cho đất dịch vụ – công cộng), chưa phải phương án kiến trúc. Nhà xưởng đã xây dựng theo hiện trạng trên ảnh (đường viền © OpenStreetMap, Google Open Buildings qua Overture Maps và đo vẽ bổ sung), màu mái theo ảnh, chiều cao ước lượng; lô còn trống giữ nhà xưởng theo quy hoạch. Mỗi ô nhà máy có dải cây xanh, hàng rào, cổng, văn phòng, bãi xe, căng tin, trạm điện, bể nước; xưởng 1 tầng mái dốc và xưởng nhiều tầng mái bằng có pin mặt trời. Hạ tầng: trạm xử lý nước cấp và nước thải (KT2), trạm biến áp (KT1), trạm xử lý nước thải khu mở rộng (KT), khu an ninh (AN), bãi đỗ xe P, hồ cảnh quan, kênh Ngòi Con Tên, đất quốc phòng (chỉ thể hiện cây xanh). Cao tốc Nội Bài – Hạ Long vượt QL38 tại Phố Và; nút giao Tây Bắc lấy từ mô hình KCN Quế Võ mở rộng 2.</p>
 </aside>
 <button id="show">Hiện bảng</button>
 <div class="compass" title="Hướng Bắc"><i id="needle"></i>B</div>
@@ -175,6 +175,7 @@ Object.values(groups).forEach(g=>scene.add(g));
 
 async function getJSON(url){const r=await fetch(url);const reader=r.body.getReader();let got=0,chunks=[];for(;;){const {done,value}=await reader.read();if(done)break;chunks.push(value);got+=value.length;load.textContent=`Đang tải mô hình… ${(got/1024).toFixed(0)} KB`}return JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()))}
 
+const RCM={};
 function build(D){
  const TL=new THREE.TextureLoader(),aniso=renderer.capabilities.getMaxAnisotropy();
  const tiles=D.tiles&&D.tiles.length?D.tiles:[{f:'sat.jpg',c:D.sat}];
@@ -197,7 +198,7 @@ function build(D){
  for(const w of D.wires||[]){const pts=[];const a=P(w[0],w[1],w[2]),b=P(w[3],w[4],w[5]);for(let k=0;k<=12;k++){const t=k/12,p=a.clone().lerp(b,t);p.y-=Math.sin(Math.PI*t)*a.distanceTo(b)*0.025;pts.push(p)}groups.g1.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),wM))}
  addFences(D.fences||[]);addGraves(D.graves||[]);addDecks(D.decks||[],D.dcars||[]);addRamps(D.ramps||[],D.rpiers||[]);
  for(const b of D.bld){const ge=new THREE.ExtrudeGeometry(mkShape(b.r),{depth:b.h,bevelEnabled:false});ge.rotateX(-Math.PI/2);ge.translate(0,0.5,0);
-  const rf=b.t==='ind'?[M.roof,M.roofB,M.roofW][Math.abs(Math.round(b.r[0][0]*7+b.r[0][1]*3))%3]:M.roofD;const m=new THREE.Mesh(ge,[rf,M[b.t]]);m.castShadow=m.receiveShadow=true;G(b.g).add(m)}
+  const rf=b.rc?(RCM[b.rc]||(RCM[b.rc]=new THREE.MeshStandardMaterial({color:b.rc,roughness:.55,metalness:.1}))):b.t==='ind'?[M.roof,M.roofB,M.roofW][Math.abs(Math.round(b.r[0][0]*7+b.r[0][1]*3))%3]:M.roofD;const m=new THREE.Mesh(ge,[rf,M[b.t]]);m.castShadow=m.receiveShadow=true;G(b.g).add(m)}
  for(const b of D.boxes||[])G(b.g).add(makeBox(b));
  addLights(D.lights||[]);
  addVehicles(D.cars||[],D.trucks||[],D.buses||[]);
