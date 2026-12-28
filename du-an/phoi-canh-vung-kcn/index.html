@@ -51,7 +51,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div class="row" id="light"></div>
 <h2>Lớp hiển thị</h2>
 <div class="row" id="layers"></div>
-<p class="note">Phối cảnh minh họa, vị trí công trình do máy tự xếp theo chỉ tiêu từng ô đất (mật độ, tầng cao), chưa phải phương án kiến trúc. Quế Võ MR2: trạm 110 kV, trạm xử lý nước cấp và nước thải, an ninh, bãi xe, nghĩa trang, hồ CX7, nút giao khác mức Tây Bắc. Nam Sơn – Hạp Lĩnh: trạm xử lý nước KT2, trạm biến áp KT1, hồ cảnh quan, kênh Ngòi Con Tên, cao tốc Nội Bài – Hạ Long vượt QL38 tại Phố Và. Ảnh nền phía Đông lấy từ hồ sơ Quế Võ, phía Tây từ hồ sơ Nam Sơn – Hạp Lĩnh.</p>
+<p class="note">Phối cảnh minh họa, vị trí công trình do máy tự xếp theo chỉ tiêu từng ô đất (mật độ, tầng cao), chưa phải phương án kiến trúc. Quế Võ MR2: trạm 110 kV, trạm xử lý nước cấp và nước thải, an ninh, bãi xe, nghĩa trang, hồ CX7, nút giao khác mức Tây Bắc. Nam Sơn – Hạp Lĩnh: trạm xử lý nước KT2, trạm biến áp KT1, hồ cảnh quan, kênh Ngòi Con Tên, cao tốc Nội Bài – Hạ Long vượt QL38 tại Phố Và. Ảnh nền phía Đông lấy từ hồ sơ Quế Võ, phía Tây từ hồ sơ Nam Sơn – Hạp Lĩnh. Ảnh nền vùng xung quanh (phía Nam, phía Đông, sân bay Gia Bình): Sentinel-2 ngày 28/11/2026, độ phân giải 10 m, đã cân màu theo ảnh hồ sơ. Contains modified Copernicus Sentinel data 2026.</p>
 </aside>
 <button id="show">Hiện bảng</button>
 <div class="compass" title="Hướng Bắc"><i id="needle"></i>B</div>
@@ -185,7 +185,7 @@ function build(D){
   g.setIndex([0,2,1,0,3,2]);g.computeVertexNormals();
   const st=TL.load(T.f,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;t.needsUpdate=true;render()});
   const sm=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:st,roughness:1,side:THREE.DoubleSide}));sm.receiveShadow=true;groups.sat.add(sm)}
- const far=new THREE.Mesh(new THREE.PlaneGeometry(500000,500000).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:'#596650',roughness:1}));far.position.y=-8;far.receiveShadow=true;scene.add(far);FARP=far;
+ const far=new THREE.Mesh(new THREE.PlaneGeometry(500000,500000).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:D.farColor||'#596650',roughness:1}));far.position.y=-8;far.receiveShadow=true;scene.add(far);FARP=far;
  const G=k=>({1:groups.g1,2:groups.g2,4:groups.g4,5:groups.g5,6:groups.g6,7:groups.g7})[k]||groups.ext;
  for(const L of D.layers){const ge=new THREE.ShapeGeometry(mkShape(L.r));ge.rotateX(-Math.PI/2);ge.translate(0,L.h,0);const m=new THREE.Mesh(ge,M[L.k]);m.receiveShadow=true;G(L.g).add(m)}
  for(const R of D.ranh){const rr=R.r,edge=[];for(let i=0;i<rr.length;i+=2)edge.push(P(rr[i],rr[i+1],0.9));edge.push(edge[0]);
