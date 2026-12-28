@@ -51,7 +51,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div class="row" id="light"></div>
 <h2>Lớp hiển thị</h2>
 <div class="row" id="layers"></div>
-<p class="note">Phối cảnh minh họa, vị trí công trình do máy tự xếp theo chỉ tiêu từng ô đất (mật độ, tầng cao), chưa phải phương án kiến trúc. Nhà xưởng đã xây dựng theo hiện trạng trên ảnh (đường viền © OpenStreetMap, Google Open Buildings qua Overture Maps và đo vẽ bổ sung), màu mái theo ảnh, chiều cao ước lượng; lô còn trống giữ nhà xưởng theo quy hoạch. Quế Võ MR2: trạm 110 kV, trạm xử lý nước cấp và nước thải, an ninh, bãi xe, nghĩa trang, hồ CX7, nút giao khác mức Tây Bắc. Nam Sơn – Hạp Lĩnh: trạm xử lý nước KT2, trạm biến áp KT1, núi Rùa (đồi rừng, chiều cao 30 m là giả định), hồ cảnh quan quanh núi, kênh Ngòi Con Tên, cao tốc Nội Bài – Hạ Long vượt QL38 tại Phố Và. Ảnh nền phía Đông lấy từ hồ sơ Quế Võ, phía Tây từ hồ sơ Nam Sơn – Hạp Lĩnh. Ảnh nền vùng xung quanh (phía Nam, phía Đông, sân bay Gia Bình): Sentinel-2 ngày 28/11/2026, độ phân giải 10 m, đã cân màu theo ảnh hồ sơ. Contains modified Copernicus Sentinel data 2026.</p>
+<p class="note">Phối cảnh minh họa, vị trí công trình do máy tự xếp theo chỉ tiêu từng ô đất (mật độ, tầng cao), chưa phải phương án kiến trúc. Nhà xưởng đã xây dựng theo hiện trạng trên ảnh (đường viền © OpenStreetMap, Google Open Buildings qua Overture Maps và đo vẽ bổ sung), màu mái theo ảnh, chiều cao ước lượng; lô còn trống giữ nhà xưởng theo quy hoạch. Cảng HKQT Gia Bình dựng theo mặt bằng dự kiến quy hoạch tầm nhìn 2050 (3 đường cất hạ cánh, hệ thống đường lăn, sân đỗ, nhà ga), hình dạng lấy gần đúng từ ảnh mặt bằng. Nút giao Vành đai 4 dựng theo hồ sơ thiết kế VD4, cao độ các nhánh cầu là ước lượng. Quế Võ MR2: trạm 110 kV, trạm xử lý nước cấp và nước thải, an ninh, bãi xe, nghĩa trang, hồ CX7, nút giao khác mức Tây Bắc. Nam Sơn – Hạp Lĩnh: trạm xử lý nước KT2, trạm biến áp KT1, núi Rùa (đồi rừng, chiều cao 30 m là giả định), hồ cảnh quan quanh núi, kênh Ngòi Con Tên, cao tốc Nội Bài – Hạ Long vượt QL38 tại Phố Và. Ảnh nền phía Đông lấy từ hồ sơ Quế Võ, phía Tây từ hồ sơ Nam Sơn – Hạp Lĩnh. Ảnh nền vùng xung quanh (phía Nam, phía Đông, sân bay Gia Bình): Sentinel-2 ngày 28/11/2026, độ phân giải 10 m, đã cân màu theo ảnh hồ sơ. Contains modified Copernicus Sentinel data 2026.</p>
 </aside>
 <button id="show">Hiện bảng</button>
 <div class="compass" title="Hướng Bắc"><i id="needle"></i>B</div>
@@ -236,7 +236,7 @@ function addQH(Q){
   lu_grn:new THREE.MeshStandardMaterial({map:T.grn,roughness:1}),lu_pub:new THREE.MeshStandardMaterial({map:T.pub,roughness:.9}),
   lu_ind:new THREE.MeshStandardMaterial({map:tex.yard,color:'#ddd8e4',roughness:.9}),lu_kt:new THREE.MeshStandardMaterial({map:tex.conc,color:'#c9c9c4',roughness:.9}),
   lu_cem:new THREE.MeshStandardMaterial({map:T.grn,color:'#b8b8a0',roughness:1}),water:M.water,apt:new THREE.MeshStandardMaterial({map:T.apt,roughness:1}),
-  qroad:M.road,twy:new THREE.MeshStandardMaterial({map:tex.road,color:'#c9c9c9',roughness:.85}),apron:new THREE.MeshStandardMaterial({map:tex.conc,color:'#d7d7d2',roughness:.8}),park:M.park};
+  qroad:M.road,twy:new THREE.MeshStandardMaterial({map:tex.road,color:'#ffffff',roughness:.85}),apron:new THREE.MeshStandardMaterial({map:tex.conc,color:'#d7d7d2',roughness:.8}),park:M.park};
  const H={lu_agr:.10,lu_res:.12,lu_ind:.12,lu_grn:.12,lu_pub:.12,lu_kt:.12,lu_cem:.12,water:.16,apt:.14,qroad:.24,park:.2,apron:.21,twy:.23};
  for(const k in Q.qh){const shapes=Q.qh[k].map(mkShape);for(let i=0;i<shapes.length;i+=400){const ge=new THREE.ShapeGeometry(shapes.slice(i,i+400));ge.rotateX(-Math.PI/2);ge.translate(0,H[k]||.12,0);const m=new THREE.Mesh(ge,mat[k]||M.conc);m.receiveShadow=true;grp.add(m)}}
  // nhà xưởng / nhà ga: instanced box
@@ -509,7 +509,7 @@ const VIEWS={
  'Nút giao – góc thấp':[-1180,1250,70,-1440,1460,6],
  'Cầu vượt QL38':[-7150,1450,120,-7391,1703,5],
  'Cảng HKQT Gia Bình':[2300,-12600,2600,5800,-9100,0],
- 'Nhà ga Gia Bình':[4700,-10150,520,5650,-9330,10],
+ 'Nhà ga Gia Bình':[6300,-9550,480,5720,-8720,10],
  'Sông Đuống':[2500,-6200,1500,4000,-2300,0],
  'Toàn vùng quy hoạch':[5000,-17500,5200,1000,-3500,0],
  'ĐT.287 và ĐT.291':[1500,1500,520,700,700,0],
