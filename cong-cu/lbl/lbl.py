@@ -18,7 +18,7 @@ W,H=1920,1080; FOV=math.radians(40); TF=math.tan(FOV/2); AS=W/H
 LAB=[("KCN Quế Võ",-4115,4077),("KCN Quế Võ mở rộng",-2240,2839),
      ("KCN Quế Võ mở rộng 2 – GĐ1",-427,1161),("KCN Quế Võ mở rộng 2 – GĐ2",-9,27),
      ("KCN Nam Sơn – Hạp Lĩnh",-5462,390),("KCN Nam Sơn – Hạp Lĩnh mở rộng",-3074,759),
-     ("Cảng HKQT Gia Bình",5620,-9330),("Sông Đuống",6132,-2873),("Sông Cầu",9468,4628)]
+     ("Cảng HKQT Gia Bình",5776,-8737),("Nút giao Vành đai 4",-1450,1470),("Núi Rùa",-4475,880),("Sông Đuống",6132,-2873),("Sông Cầu",9468,4628)]
 FONT='/usr/share/fonts/opentype/inter/Inter-SemiBold.otf'
 fonts={}
 def font(sz):
